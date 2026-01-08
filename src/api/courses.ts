@@ -176,13 +176,14 @@ export async function getTeachers(
 export async function submitTeacher(
   body: ICourseTeacherList
 ): Promise<ICourseOutlineTreeNode> {
-  const { data } = await createAPI(
-    '/content/courseTeacher',
-    'post',
-    undefined,
-    body
-  )
-  return data
+  const anyBody: any = body as any
+  if (body.courseTeacherId !== undefined || anyBody.id !== undefined) {
+    const { data } = await createAPI('/content/courseTeacher', 'put', undefined, body)
+    return data
+  } else {
+    const { data } = await createAPI('/content/courseTeacher', 'post', undefined, body)
+    return data
+  }
 }
 
 // 删除教师
