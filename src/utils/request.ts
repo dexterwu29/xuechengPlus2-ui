@@ -1,5 +1,5 @@
 import axios, { AxiosRequestConfig, Method } from 'axios'
-import { Message, MessageBox } from 'element-ui'
+import { Message } from 'element-ui'
 import { getToken } from '@/utils/cookies'
 
 const service = axios.create({
@@ -13,7 +13,7 @@ service.interceptors.request.use(
   config => {
     let token = getToken()
     //alert(token)
-    if (token) { 
+    if (token) {
       config.headers['Authorization'] = `Bearer ${token}`
     } else {
       let temp = process.env.VUE_APP_SERVER_AUTHORIZATION
@@ -60,14 +60,14 @@ service.interceptors.response.use(
   // },
   error => {
     // debugger
-    
+
     Message({
-      message: error.response.data.errMessage || error.message,
+      message: (error.response && error.response.data && (error.response.data.errMessage || error.response.data.message)) || error.message,
       type: 'error',
       duration: 5 * 1000
     })
-    if(error.response.status=="401" && error.response.data.errMessage=='没有认证'){
-      window.location='http://www.51xuecheng.cn/sign.html'
+    if (error.response && error.response.status == '401' && ((error.response.data && error.response.data.errMessage == '没有认证') || (error.response.data && error.response.data.message == '没有认证'))) {
+      window.location = 'http://www.51xuecheng.cn/sign.html'
     }
     return Promise.reject(error)
   }
@@ -115,7 +115,12 @@ export const createFormAPI = (url: string, method: Method, data: any) => {
 }
 
 // 视频上传
-export const uploadVideo = (url: string, method: Method, data: any, contentType = 'application/x-www-form-urlencoded') => {
+export const uploadVideo = (
+  url: string,
+  method: Method,
+  data: any,
+  contentType = 'application/x-www-form-urlencoded'
+) => {
   let config: AxiosRequestConfig = {}
   config.url = url
   config.method = method
