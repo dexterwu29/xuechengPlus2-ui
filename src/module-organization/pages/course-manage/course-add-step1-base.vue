@@ -28,7 +28,7 @@
             v-for="item in gradeData"
             :key="item.code"
             :label="item.desc"
-            :value="item.code"
+            :value="String(item.code)"
           ></el-option>
         </el-select> 
       </el-form-item>
@@ -143,6 +143,9 @@ export default class extends Vue {
       data.uiCategoryTreeSelected = [data.mt, data.st]
       this.baseInfoData = data
       this.baseInfoData.pic = `${process.env.VUE_APP_SERVER_PICSERVER_URL}`+this.baseInfoData.pic    
+      if (this.baseInfoData && this.baseInfoData.grade != undefined && this.baseInfoData.grade != null) {
+        this.baseInfoData.grade = String(this.baseInfoData.grade)
+      }
     }
   }
 
